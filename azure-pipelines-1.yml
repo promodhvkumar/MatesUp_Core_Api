@@ -33,9 +33,19 @@ steps:
     platform: '$(buildPlatform)'
     configuration: '$(buildConfiguration)'
 
+# Step 2: Unzip the ASP.NET artifact on the local build agent
+- task: ExtractFiles@1
+  displayName: 'Extract ASP.NET Build Artifact'
+  inputs:
+    archiveFilePatterns: '$(build.artifactstagingdirectory)/*.zip' # Path to your web app zip file
+    destinationFolder: '$(Agent.TempDirectory)/extracted_webapp'
+    cleanDestinationFolder: true
+    overwriteExistingFiles: true
+
 - task: FtpUpload@2
   displayName: 'FTP Upload: $(build.artifactstagingdirectory)'
   inputs:
     serverEndpoint: 'FTP Connection'
-    rootDirectory: '$(build.artifactstagingdirectory)'
+    rootDirectory: '$(Agent.TempDirectory)/extracted_webapp'
+    remoteDirectory: '/site/wwwroot/'
     trustSSL: true
